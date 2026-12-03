@@ -2885,6 +2885,11 @@ type Permission struct {
 	// Example: order.create
 	Key PermissionKey `json:"key"`
 
+	// LongPin A member holding it must use a PIN of at least 6 digits (money-moving allowance or override permission that is not sensitive). Optional and additive; absent means false. Sensitive permissions need 6 digits regardless.
+	//
+	// Example: false
+	LongPin *bool `json:"long_pin,omitempty"`
+
 	// OwnerGrant Roles containing it are managed by owners only.
 	//
 	// Example: false
@@ -3553,7 +3558,7 @@ type SetPin struct {
 	// Example: 0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b
 	DeviceId Id `json:"device_id"`
 
-	// Pin 4 to 6 digits; 6 for members holding sensitive permissions; trivial PINs refused.
+	// Pin 4 to 6 digits; 6 for owners and for members holding sensitive or long_pin permissions (error pin too_short_for_role); trivial PINs refused.
 	//
 	// Example: 482915
 	Pin string `json:"pin"`

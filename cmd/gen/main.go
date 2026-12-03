@@ -117,8 +117,8 @@ func genCatalogue(path, commit string) error {
 			}
 			return false
 		}
-		fmt.Fprintf(&b, "\t{Key: %q, Realm: %q, Service: %q, DescriptionKey: %q, Sensitive: %v, StrongOnly: %v, SupportViewable: %v, SupportActable: %v, OwnerGrant: %v},\n",
-			p.Key, p.Realm, p.Service, p.DescriptionKey, has("sensitive"), has("strong_only"), has("support_viewable"), has("support_actable"), has("owner_grant"))
+		fmt.Fprintf(&b, "\t{Key: %q, Realm: %q, Service: %q, DescriptionKey: %q, Sensitive: %v, StrongOnly: %v, SupportViewable: %v, SupportActable: %v, OwnerGrant: %v, LongPin: %v},\n",
+			p.Key, p.Realm, p.Service, p.DescriptionKey, has("sensitive"), has("strong_only"), has("support_viewable"), has("support_actable"), has("owner_grant"), has("long_pin"))
 	}
 	b.WriteString("}\n\n// vendorRolePermissions are the vendor roles of the catalogue.\nvar vendorRolePermissions = map[string][]string{\n")
 	names := make([]string, 0, len(d.Roles))

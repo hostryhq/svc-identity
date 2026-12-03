@@ -116,3 +116,13 @@ deterministic ids and a recording SMS sender.
   permission lists, never a secret, rendered at filing from an allow-list of fields (`service/approval_summary.go`).
 - Request bodies are decoded strictly (unknown fields refused) but not validated against the full schema; required
   fields are checked where a rule needs them.
+
+## PIN length rule (P2-M8)
+
+Owners and members holding a `sensitive` permission or a permission flagged `long_pin` in the api-specs catalogue
+(`bill.rebill`, `bill.line.comp.allowance`, `order.line.cancel.grace`, `menu.open_item`) must use a PIN of at least 6
+digits (`too_short_for_role`). Role changes enforce it: when a role update, a role assignment or an owner assignment makes
+a member need 6 digits and the member's PIN is not known to be 6 digits (`pin_long` unset, including PINs set before the
+marker existed), the PIN is withdrawn at once. The pack then carries no verifier for that member, PIN grants fail, and the
+member signs in by PIN again only after a manager authorises a reset and the member sets a 6-digit PIN. The change emits
+`identity.member.changed` with `change: pin_reset_required`.

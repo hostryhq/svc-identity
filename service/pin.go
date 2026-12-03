@@ -106,13 +106,45 @@ func trivialPin(pin, mobile string) bool {
 	return false
 }
 
-// needsLongPin: members holding any sensitive permission must use at least 6 digits (ADR-0005 section 5).
+// longPinPerm reports the catalogue's long_pin flag: a money-moving allowance or override permission that is
+// not sensitive but still needs a 6-digit PIN (P2-M8; the 12-bit verifier of a 4-digit PIN is close to the PIN).
+func longPinPerm(key string) bool {
+	for _, e := range catalogueEntries {
+		if e.Key == key {
+			return e.LongPin
+		}
+	}
+	return false
+}
+
+// requireLongPin is the role-change rule of P2-M8. When m, with the roles given, now needs a 6-digit PIN but
+// holds a PIN that is not known to be 6 digits, that PIN is withdrawn: the verifier and salt are cleared, the
+// version is bumped and the open proof keys are retired, so the pack carries no verifier and the member cannot
+// sign in by PIN on any device until a manager authorises a reset (AuthorisePinReset) and the member sets a
+// 6-digit PIN. A PIN set before the PinLong marker existed counts as short (conservative). The caller persists m
+// when it returns false; it returns true after it has persisted the withdrawal itself.
+func (s *Service) requireLongPin(tx repository.Tx, m *member, roles map[string]*role, ownerRoleID string) (bool, error) {
+	if m.PinVerif == "" || m.PinLong || !s.needsLongPin(holdings(m, roles, ownerRoleID)) {
+		return false, nil
+	}
+	now := s.now()
+	for i := range m.Proofs {
+		if m.Proofs[i].Until.IsZero() {
+			m.Proofs[i].Until = now
+		}
+	}
+	m.PinV++
+	m.PinSalt, m.PinVerif, m.PinBits = "", "", 0
+	return true, put(tx, kMember, m.TenantID, m.ID, m, keys{k1: m.AccountID})
+}
+
+// needsLongPin: owners and members holding any sensitive or long_pin permission must use at least 6 digits (ADR-0005 section 5, P2-M8).
 func (s *Service) needsLongPin(h grantlimit.Holdings) bool {
 	if h.Owner {
 		return true
 	}
 	for p := range h.Perms {
-		if def, ok := s.Cat.Get(p); ok && def.Sensitive {
+		if def, ok := s.Cat.Get(p); ok && (def.Sensitive || longPinPerm(p)) {
 			return true
 		}
 	}
@@ -276,6 +308,7 @@ func (s *Service) applyPin(tx repository.Tx, m *member, pin string, salt []byte)
 		}
 	}
 	m.PinV++
+	m.PinLong = len(pin) >= 6
 	m.PinSalt, m.PinBits = crypto.B64(salt), s.Cfg.VBits
 	m.PinVerif = crypto.TruncateBits(sec.Verifier, s.Cfg.VBits)
 	m.Proofs = append(m.Proofs, proofKey{PinV: m.PinV, Enc: enc})
