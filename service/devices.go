@@ -730,7 +730,7 @@ func (s *Service) RevokeDevice(ctx context.Context, id string, in gen.RevokeDevi
 		if err := mapGrant(s.Grants.CanRevokeDevice(h, grantlimit.Device{Personal: d.Kind == "personal", AccountMemberID: d.AccountID, Outlet: d.OutletID})); err != nil {
 			// A personal device is revoked by its account holder (matched through the member's account).
 			m, _ := get[member](tx, kMember, pr.TenantID, pr.Subject)
-			if !(d.Kind == "personal" && m != nil && m.AccountID == d.AccountID && m.AccountID != "") {
+			if d.Kind != "personal" || m == nil || m.AccountID != d.AccountID || m.AccountID == "" {
 				return err
 			}
 		}

@@ -178,7 +178,7 @@ func (s *Service) GetApprovalRequest(ctx context.Context, id string) (gen.Approv
 			return err
 		}
 		mine := r.Member == pr.Subject
-		if !mine && (s.underCaution(b) || !(r.AccountID == sess.AccountID || a.h.Owner)) {
+		if !mine && (s.underCaution(b) || (r.AccountID != sess.AccountID && !a.h.Owner)) {
 			return errNotFound()
 		}
 		out = approvalDTO(r, s.now(), mine)

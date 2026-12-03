@@ -158,10 +158,6 @@ func noContent(w http.ResponseWriter, r *http.Request, fn func() error) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func notImplemented(w http.ResponseWriter, r *http.Request) {
-	apperr.WriteProblem(w, r, apperr.New(apperr.Unavailable, "not_implemented", "this operation is not implemented yet"))
-}
-
 // clientAddr is the address used for per-IP limits. X-Forwarded-For is believed only when the
 // connection comes from a trusted proxy (IST-06).
 func (h *Handler) clientAddr(r *http.Request) string {

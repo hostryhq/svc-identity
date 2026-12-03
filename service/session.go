@@ -51,7 +51,6 @@ type binding struct {
 // grantsFor builds the token's grants claim from the member's stored assignments: identical
 // permission sets are grouped (ADR-0005 section 2). The owner role is the single wildcard.
 func grantsFor(m *member, roles map[string]*role, ownerRoleID string) []auth.Grant {
-	type key struct{ outlets string }
 	byOutlets := map[string]map[string]bool{}
 	for _, a := range m.Assignments {
 		r := roles[a.RoleID]

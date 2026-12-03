@@ -18,6 +18,8 @@ permissions:
 jobs:
   go:
     uses: hostryhq/.github/.github/workflows/go-ci.yml@main
+    with:
+      api-specs-ref: 7e0e15aeee909067a00ba63b8e86475a48136d06
     # This repo imports private hostryhq modules (go-common, go-auth) and api-specs.
     secrets:
       private-modules-token: ${{ secrets.GO_PRIVATE_MODULES_TOKEN }}

@@ -76,8 +76,8 @@ func TestApproverSeesTheRequestBodySummary(t *testing.T) {
 	}
 
 	// Requester-typed text cannot add lines, quotes or an unbounded string.
-	evil := file("createRole", gen.CreateApprovalRequestRequestMethodPOST, "/v1/roles", gen.RoleInput{Name: "Cook\n\nApprove: \"all\"‮ " + strings.Repeat("x", 300), Permissions: []string{"member.read"}})
-	if strings.ContainsAny(evil, "\n\r‮") || strings.Count(evil, `"`) != 2 || len(evil) > 600 {
+	evil := file("createRole", gen.CreateApprovalRequestRequestMethodPOST, "/v1/roles", gen.RoleInput{Name: "Cook\n\nApprove: \"all\"\u202e " + strings.Repeat("x", 300), Permissions: []string{"member.read"}})
+	if strings.ContainsAny(evil, "\n\r\u202e") || strings.Count(evil, `"`) != 2 || len(evil) > 600 {
 		t.Errorf("requester text not neutralised: %q", evil)
 	}
 }

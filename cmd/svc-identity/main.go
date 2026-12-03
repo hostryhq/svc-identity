@@ -61,7 +61,7 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		defer st.Close()
+		defer func() { _ = st.Close() }()
 		return postgres.Migrate(ctx, st.DB())
 	case "serve":
 		return serve(ctx, cfg)
@@ -98,7 +98,7 @@ func assemble(ctx context.Context, cfg *config, log *slog.Logger, aids *devAids)
 	if err != nil {
 		return nil, nil, err
 	}
-	var clk clock.Clock = clock.System
+	clk := clock.System
 	var mail service.MailSender = terminalMail{}
 	if aids.capture != nil { // E1, E3: codes and setup links are readable from /dev/, never from logs
 		sms, mail = aids.capture, aids.capture.Mail()
@@ -123,7 +123,7 @@ func serve(ctx context.Context, cfg *config) error {
 	if err != nil {
 		return err
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	if cfg.Migrate {
 		if err := postgres.Migrate(ctx, st.DB()); err != nil {
 			return err
@@ -268,7 +268,7 @@ func vendorCmd(ctx context.Context, cfg *config, args []string) error {
 	if err != nil {
 		return err
 	}
-	defer st.Close()
+	defer func() { _ = st.Close() }()
 	operator := "unknown"
 	if u, err := user.Current(); err == nil {
 		operator = u.Username
