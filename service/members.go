@@ -378,6 +378,9 @@ func (s *Service) CreateRoleAssignment(ctx context.Context, memberID string, in 
 			return err
 		}
 		m.Assignments = append(m.Assignments, asg)
+		if _, err := s.requireLongPin(tx, m, a.roles, a.owner); err != nil {
+			return err
+		}
 		if err := put(tx, kMember, pr.TenantID, m.ID, m, keys{k1: m.AccountID}); err != nil {
 			return err
 		}
@@ -463,6 +466,9 @@ func (s *Service) AssignOwnerRole(ctx context.Context, memberID string, in gen.O
 			return errGrant()
 		}
 		m.Assignments = append(m.Assignments, assignment{ID: in.Id, RoleID: a.owner})
+		if _, err := s.requireLongPin(tx, m, a.roles, a.owner); err != nil {
+			return err
+		}
 		if err := put(tx, kMember, pr.TenantID, m.ID, m, keys{k1: m.AccountID}); err != nil {
 			return err
 		}
@@ -666,6 +672,32 @@ func (s *Service) UpdateRole(ctx context.Context, id string, in gen.RoleInput) (
 		if err := put(tx, kRole, pr.TenantID, id, r, keys{}); err != nil {
 			return err
 		}
+		// Every holder of the role may now hold a long-PIN permission (P2-M8).
+		roles := map[string]*role{}
+		for k, v := range a.roles {
+			roles[k] = v
+		}
+		roles[r.ID] = r
+		ms, err := list[member](tx, kMember, pr.TenantID, "", 0)
+		if err != nil {
+			return err
+		}
+		for i := range ms {
+			held := false
+			for _, as := range ms[i].Assignments {
+				held = held || as.RoleID == r.ID
+			}
+			if !held {
+				continue
+			}
+			if changed, err := s.requireLongPin(tx, &ms[i], roles, a.owner); err != nil {
+				return err
+			} else if changed {
+				if err := s.emit(tx, pr.TenantID, "", "identity.member.changed", ms[i].ID, pr.Subject, map[string]any{"member_id": ms[i].ID, "change": "pin_reset_required"}); err != nil {
+					return err
+				}
+			}
+		}
 		out = roleDTO(r)
 		k, l, d := actor(ctx)
 		return s.audit(tx, pr.TenantID, auditDoc{Action: "role.updated", ActorKind: k, ActorLbl: l, Device: d, Outcome: "succeeded", Target: id, Before: strings.Join(before.Perms, ","), After: strings.Join(r.Perms, ",")})
@@ -722,7 +754,7 @@ func (s *Service) ListPermissions() gen.PermissionList {
 			continue
 		}
 		out.Items = append(out.Items, gen.Permission{Key: e.Key, Service: e.Service, DescriptionKey: e.DescriptionKey, Sensitive: e.Sensitive,
-			StrongOnly: e.StrongOnly, OwnerGrant: e.OwnerGrant, SupportViewable: e.SupportViewable, SupportActable: e.SupportActable})
+			StrongOnly: e.StrongOnly, OwnerGrant: e.OwnerGrant, LongPin: ptr(e.LongPin), SupportViewable: e.SupportViewable, SupportActable: e.SupportActable})
 	}
 	return out
 }

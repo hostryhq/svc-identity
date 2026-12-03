@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/getkin/kin-openapi v0.153.0
-	github.com/hostryhq/api-specs v0.0.0-20261203030054-7e0e15aeee90
+	github.com/hostryhq/api-specs v0.0.0-20261203042236-8090879e2912
 	github.com/hostryhq/go-auth v0.0.0-20261203030523-954ec4ae771e
 	github.com/hostryhq/go-common v0.0.0-20261203030519-ac032ef56644
 	github.com/hostryhq/svc-tenancy v0.0.0-20261125100105-33e2db4a3133

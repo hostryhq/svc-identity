@@ -12,6 +12,7 @@ import (
 type catalogueEntry struct {
 	Key, Realm, Service, DescriptionKey                                string
 	Sensitive, StrongOnly, SupportViewable, SupportActable, OwnerGrant bool
+	LongPin                                                            bool // allowance or override permission: 6-digit PIN required (P2-M8)
 }
 
 // NewCatalogue builds the go-auth permission catalogue from the generated entries, with the
