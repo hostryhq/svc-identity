@@ -28,7 +28,7 @@ func (s *Service) ConsumeVendorAccess(ctx context.Context, e events.Envelope) er
 	if err := json.Unmarshal(e.Data, &d); err != nil {
 		return err
 	}
-	if d.ApprovalID == "" || !(d.Outcome == "succeeded" || d.Result == "success") {
+	if d.ApprovalID == "" || (d.Outcome != "succeeded" && d.Result != "success") {
 		return nil
 	}
 	return s.Store.Tx(ctx, repository.Global, func(tx repository.Tx) error {

@@ -59,7 +59,7 @@ func (sd *Seeder) Member(ctx context.Context, tenant string, m SeedMember) error
 			doc.Status = "active"
 		}
 		for _, a := range m.Assignments {
-			doc.Assignments = append(doc.Assignments, assignment{ID: a.ID, RoleID: a.RoleID, Outlets: a.Outlets})
+			doc.Assignments = append(doc.Assignments, assignment(a))
 		}
 		return put(tx, kMember, tenant, doc.ID, doc, keys{})
 	})

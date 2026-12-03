@@ -653,7 +653,7 @@ func (s *Service) CancelVendorApproval(ctx context.Context, id string, in gen.Re
 			return s.approvalDenied()
 		}
 		eff := a.effective(s.now())
-		if !(eff == "pending" || (a.Kind == "owner_recovery" && eff == "approved" && s.now().Before(a.CompletesAt))) {
+		if eff != "pending" && (a.Kind != "owner_recovery" || eff != "approved" || !s.now().Before(a.CompletesAt)) {
 			return approvalConflict("approval_not_pending")
 		}
 		a.State = "cancelled"

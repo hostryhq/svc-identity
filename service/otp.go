@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"regexp"
 	"time"
 
@@ -214,8 +213,6 @@ func (s *Service) accountByMobile(tx repository.Tx, mobile string) (*account, er
 	}
 	return &as[0], nil
 }
-
-var errOTP = errors.New("otp refused")
 
 // failOTP records a failed verification against the number across challenges (IC-02, IST-04).
 func (s *Service) failOTP(tx repository.Tx, mkey string, now time.Time) error {

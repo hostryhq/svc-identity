@@ -113,10 +113,12 @@ type JWK struct {
 
 // ToJWK converts a public key.
 func ToJWK(pub *ecdsa.PublicKey) JWK {
-	x := make([]byte, 32)
-	y := make([]byte, 32)
-	pub.X.FillBytes(x)
-	pub.Y.FillBytes(y)
+	// Uncompressed SEC1 point: 0x04 || X (32 bytes) || Y (32 bytes).
+	pt, err := pub.Bytes()
+	if err != nil || len(pt) != 65 {
+		return JWK{} // not a valid P-256 point; FromJWK rejects the empty JWK
+	}
+	x, y := pt[1:33], pt[33:]
 	return JWK{Kty: "EC", Crv: "P-256", X: b64.EncodeToString(x), Y: b64.EncodeToString(y)}
 }
 
@@ -130,8 +132,10 @@ func FromJWK(j JWK) (*ecdsa.PublicKey, error) {
 	if err1 != nil || err2 != nil || len(x) != 32 || len(y) != 32 {
 		return nil, ErrBadJWS
 	}
-	pub := &ecdsa.PublicKey{Curve: elliptic.P256(), X: new(big.Int).SetBytes(x), Y: new(big.Int).SetBytes(y)}
-	if _, err := pub.ECDH(); err != nil { // validates the point is on the curve
+	pt := make([]byte, 0, 65)
+	pt = append(append(append(pt, 4), x...), y...)
+	pub, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), pt) // validates the point is on the curve
+	if err != nil {
 		return nil, ErrBadJWS
 	}
 	return pub, nil

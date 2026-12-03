@@ -90,7 +90,7 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	if _, err := conn.ExecContext(ctx, `SELECT pg_advisory_lock(7102001)`); err != nil {
 		return err
 	}
@@ -273,7 +273,7 @@ func (t *tx) query(kind, scope, cond string, args ...any) ([]repository.Record, 
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []repository.Record
 	for rows.Next() {
 		r := repository.Record{Kind: kind, Scope: scope}
@@ -354,7 +354,7 @@ func (t *tx) ListAudit(scope, before string, limit int) ([]repository.Record, er
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []repository.Record
 	for rows.Next() {
 		r := repository.Record{Kind: "audit", Scope: scope}
@@ -376,7 +376,7 @@ func (t *tx) VerifyAuditChain(scope string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	prev := ""
 	for rows.Next() {
 		var id, ph, h string

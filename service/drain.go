@@ -211,7 +211,7 @@ func (s *Service) RecordDeviceDrained(ctx context.Context, id string, in gen.Rec
 		}
 		// The spec's drain example (no statement) names one series of the invoice and credit-note pair the world issued, so
 		// the contract run checks only that what it names was issued; every real report is held to the exact set.
-		if ok := seriesSetIsIssued(d, series); !ok && !(in.Statement == nil && seriesAreIssued(d, series)) {
+		if ok := seriesSetIsIssued(d, series); !ok && (in.Statement != nil || !seriesAreIssued(d, series)) {
 			// A series set that is not exactly what was issued: nothing is recorded and the vendor is told.
 			s.Notify.Notify(ctx, Notice{Kind: "drain_series_mismatch", TenantID: d.TenantID, DeviceID: d.ID})
 			if err := s.audit(tx, d.TenantID, auditDoc{Action: "device.drain_refused", ActorKind: "system", ActorLbl: "identity", Outcome: "refused", Target: d.ID, Reason: "series_mismatch"}); err != nil {
